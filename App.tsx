@@ -20,7 +20,7 @@ import { AboutPage, ContactPage, PricingPage, PrivacyPolicy, TermsOfService } fr
 import { ShieldAlert, Lock } from 'lucide-react';
 
 // حساب الأدمن الرئيسي - khaled_ADMIN
-const ADMIN_EMAILS = ['rchglgfsp@gmail.com', 'khaled_2026_BRO'.toLowerCase()];
+const ADMIN_EMAILS = ['medoria2011@gmail.com'];
 
 interface AuthContextType {
   user: FirebaseUser | null;
