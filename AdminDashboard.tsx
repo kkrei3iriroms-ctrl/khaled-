@@ -5,10 +5,13 @@ import { UserProfile, ServerInstance, GlobalSettings, RechargeRequest, PLANS, Ac
 import { 
   Users, Server, Settings, Activity as ActivityIcon, Trash2, Shield, ShieldAlert, 
   Plus, Minus, Power, PowerOff, LayoutDashboard, Database, 
-  Folder, Download, Trash, UserX, UserCheck, CreditCard, Check, X, AlertTriangle, Camera
+  Folder, Download, Trash, UserX, UserCheck, CreditCard, Check, X, AlertTriangle, Camera, UserPlus
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import Footer from './Footer';
+import { getApp, initializeApp, deleteApp } from 'firebase/app';
+import { getAuth, createUserWithEmailAndPassword, updateProfile, signOut as secondarySignOut } from 'firebase/auth';
+import { getFirestore } from 'firebase/firestore';
 
 export default function AdminDashboard() {
   const { user, profile } = useAuth();
@@ -28,6 +31,12 @@ export default function AdminDashboard() {
   const [allUserFiles, setAllUserFiles] = useState<ServerFile[]>([]);
   const [fetchingFiles, setFetchingFiles] = useState(false);
   const [balanceAmount, setBalanceAmount] = useState<string>('');
+  const emptyNewAccount = { email: '', password: '', name: '', telegram: '', plan: 'free' as 'free' | 'premium', months: '1', balance: '0' };
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [newAcc, setNewAcc] = useState(emptyNewAccount);
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState('');
+  const [createdInfo, setCreatedInfo] = useState<{ email: string; password: string; plan: string; months: string } | null>(null);
 
   useEffect(() => {
     if (!user || profile?.role !== 'admin') return;
@@ -112,6 +121,69 @@ export default function AdminDashboard() {
   const handleUpdateSettings = async (updates: Partial<GlobalSettings>) => {
     if (!globalSettings) return;
     await updateDoc(doc(db, 'config', 'global'), updates);
+  };
+
+  // إنشاء حساب جديد من لوحة الأدمن (بدون تسجيل خروج الأدمن)
+  const handleCreateAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCreateError('');
+    const email = newAcc.email.trim().toLowerCase();
+    if (!email) { setCreateError('اكتب البريد الإلكتروني.'); return; }
+    if (newAcc.password.length < 8) { setCreateError('كلمة المرور يجب أن تكون 8 أحرف على الأقل.'); return; }
+
+    setCreating(true);
+    // نسخة Firebase ثانوية حتى لا يتغير حساب الأدمن الحالي
+    const secondaryApp = initializeApp(getApp().options, `create-${Date.now()}`);
+    try {
+      const sAuth = getAuth(secondaryApp);
+      const dbId = String((import.meta as any).env?.VITE_FIREBASE_DATABASE_ID || '').trim();
+      const sDb = dbId ? getFirestore(secondaryApp, dbId) : getFirestore(secondaryApp);
+
+      const cred = await createUserWithEmailAndPassword(sAuth, email, newAcc.password);
+      const name = newAcc.name.trim() || email.split('@')[0];
+      await updateProfile(cred.user, { displayName: name });
+
+      const profileData: any = {
+        uid: cred.user.uid,
+        email,
+        displayName: name,
+        photoURL: '',
+        plan: newAcc.plan,
+        serverCount: 0,
+        balance: Number(newAcc.balance) || 0,
+        role: 'user',
+        createdByAdmin: true,
+        createdAt: serverTimestamp(),
+      };
+      if (newAcc.telegram.trim()) profileData.telegram = newAcc.telegram.trim();
+      if (newAcc.plan === 'premium') {
+        const end = new Date();
+        end.setMonth(end.getMonth() + (Number(newAcc.months) || 1));
+        profileData.planExpiresAt = end;
+      }
+      await setDoc(doc(sDb, 'users', cred.user.uid), profileData);
+      await secondarySignOut(sAuth);
+
+      await addDoc(collection(db, 'activities'), {
+        uid: cred.user.uid,
+        type: 'create',
+        description: `تم إنشاء حساب ${newAcc.plan === 'premium' ? 'مميز' : 'مجاني'} للمستخدم ${email} من لوحة الأدمن`,
+        createdAt: serverTimestamp(),
+      });
+
+      setCreatedInfo({ email, password: newAcc.password, plan: newAcc.plan, months: newAcc.months });
+      setNewAcc(emptyNewAccount);
+    } catch (err: any) {
+      const code = err?.code || '';
+      if (code === 'auth/email-already-in-use') setCreateError('هذا البريد مسجل من قبل.');
+      else if (code === 'auth/invalid-email') setCreateError('البريد الإلكتروني غير صحيح.');
+      else if (code === 'auth/weak-password') setCreateError('كلمة المرور ضعيفة.');
+      else if (code === 'auth/operation-not-allowed') setCreateError('فعّل Email/Password من Firebase Authentication.');
+      else setCreateError(err?.message || 'حدث خطأ أثناء إنشاء الحساب.');
+    } finally {
+      try { await deleteApp(secondaryApp); } catch {}
+      setCreating(false);
+    }
   };
 
   const handleAddAdmin = async (e: React.FormEvent) => {
@@ -215,7 +287,7 @@ export default function AdminDashboard() {
       await addDoc(collection(db, 'activities'), {
         uid: request.uid,
         type: 'recharge',
-        description: `تم شحن رصيد بقيمة ${request.amount} SYP للمستخدم ${request.email}`,
+        description: `تم شحن رصيد بقيمة ${request.amount} EGP للمستخدم ${request.email}`,
         createdAt: serverTimestamp()
       });
 
@@ -264,7 +336,7 @@ export default function AdminDashboard() {
       await addDoc(collection(db, 'activities'), {
         uid,
         type: 'balance_add',
-        description: `تم إضافة ${amount} SYP لرصيد المستخدم ${userDoc.data().email}`,
+        description: `تم إضافة ${amount} EGP لرصيد المستخدم ${userDoc.data().email}`,
         createdAt: serverTimestamp()
       });
     } else if (action === 'subBalance' && amount) {
@@ -273,7 +345,7 @@ export default function AdminDashboard() {
       await addDoc(collection(db, 'activities'), {
         uid,
         type: 'balance_sub',
-        description: `تم خصم ${amount} SYP من رصيد المستخدم ${userDoc.data().email}`,
+        description: `تم خصم ${amount} EGP من رصيد المستخدم ${userDoc.data().email}`,
         createdAt: serverTimestamp()
       });
     }
@@ -390,7 +462,17 @@ export default function AdminDashboard() {
             {activeTab === 'users' && (
               <div className="space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <h2 className="text-xl sm:text-2xl font-bold">المستخدمين ({users.length})</h2>
+                  <div className="flex items-center gap-3">
+                    <h2 className="text-xl sm:text-2xl font-bold">المستخدمين ({users.length})</h2>
+                    <button
+                      type="button"
+                      onClick={() => { setCreatedInfo(null); setCreateError(''); setIsCreateOpen(true); }}
+                      className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-green-600 hover:bg-green-500 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap"
+                    >
+                      <UserPlus className="w-4 h-4" />
+                      إنشاء حساب
+                    </button>
+                  </div>
                   <form onSubmit={handleAddAdmin} className="flex flex-col sm:flex-row gap-2">
                     <input 
                       type="email" 
@@ -415,7 +497,7 @@ export default function AdminDashboard() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="font-bold truncate text-xs sm:text-base">{u.email}</p>
-                          <p className="text-[10px] sm:text-xs text-gray-500">{u.balance || 0} SYP</p>
+                          <p className="text-[10px] sm:text-xs text-gray-500">{u.balance || 0} EGP</p>
                         </div>
                       </div>
                     </button>
@@ -438,7 +520,7 @@ export default function AdminDashboard() {
                         <div className="grid grid-cols-2 gap-4">
                           <div className="p-3 bg-white/5 rounded-xl border border-white/5">
                             <p className="text-[10px] text-gray-500 uppercase font-bold mb-1">الرصيد</p>
-                            <p className="text-sm font-bold text-white">{selectedUser.balance || 0} SYP</p>
+                            <p className="text-sm font-bold text-white">{selectedUser.balance || 0} EGP</p>
                           </div>
                           <div className="p-3 bg-white/5 rounded-xl border border-white/5">
                             <p className="text-[10px] text-gray-500 uppercase font-bold mb-1">الحالة</p>
@@ -545,7 +627,7 @@ export default function AdminDashboard() {
                       className="w-full p-6 bg-[#0a0a0a] border border-white/10 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4 text-right hover:border-blue-500/50 transition-all"
                     >
                       <div>
-                        <p className="font-bold text-lg">{r.amount} SYP</p>
+                        <p className="font-bold text-lg">{r.amount} EGP</p>
                         <p className="text-sm text-gray-400">{r.email}</p>
                         <p className="text-sm text-blue-400">{r.telegram}</p>
                       </div>
@@ -585,7 +667,7 @@ export default function AdminDashboard() {
                           <div className="grid grid-cols-2 gap-4">
                             <div className="p-4 bg-white/5 rounded-2xl border border-white/5">
                               <p className="text-[10px] text-gray-500 uppercase font-bold mb-1">المبلغ</p>
-                              <p className="text-xl font-black text-green-500">{selectedRequest.amount} SYP</p>
+                              <p className="text-xl font-black text-green-500">{selectedRequest.amount} EGP</p>
                             </div>
                             <div className="p-4 bg-white/5 rounded-2xl border border-white/5">
                               <p className="text-[10px] text-gray-500 uppercase font-bold mb-1">رقم المحول</p>
@@ -771,7 +853,7 @@ export default function AdminDashboard() {
                       </div>
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <label className="text-xs text-gray-500">سعر الخطة المميزة (SYP)</label>
+                          <label className="text-xs text-gray-500">سعر الخطة المميزة (EGP)</label>
                           <input 
                             type="number" 
                             value={globalSettings.premiumPlanPrice}
@@ -791,12 +873,12 @@ export default function AdminDashboard() {
                       </div>
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <label className="text-xs text-gray-500">رقم التحويل (MTN سورية)</label>
+                          <label className="text-xs text-gray-500">رقم التحويل (فودافون كاش مصر)</label>
                           <input 
                             type="text" 
                             value={globalSettings.transferNumber || ''}
                             onChange={(e) => handleUpdateSettings({ transferNumber: e.target.value })}
-                            placeholder="09xxxxxxxx"
+                            placeholder="01xxxxxxxxx"
                             className="w-full px-4 py-2 bg-white/5 border border-white/10 rounded-xl outline-none"
                           />
                         </div>
@@ -806,7 +888,7 @@ export default function AdminDashboard() {
                             type="text" 
                             value={globalSettings.contactUsername || ''}
                             onChange={(e) => handleUpdateSettings({ contactUsername: e.target.value })}
-                            placeholder="@X_3UK1"
+                            placeholder="@oyy_k"
                             className="w-full px-4 py-2 bg-white/5 border border-white/10 rounded-xl outline-none"
                           />
                         </div>
@@ -954,6 +1036,104 @@ export default function AdminDashboard() {
                     </div>
                   ))}
                 </div>
+              )}
+            </motion.div>
+          </div>
+        )}
+              {isCreateOpen && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" dir="rtl">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => !creating && setIsCreateOpen(false)}
+              className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+            ></motion.div>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              className="relative w-full max-w-md bg-[#0a0a0a] border border-white/10 rounded-3xl p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto"
+            >
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-xl sm:text-2xl font-black tracking-tighter">إنشاء حساب جديد</h2>
+                <button onClick={() => setIsCreateOpen(false)} className="p-2 hover:bg-white/5 rounded-full transition-all">
+                  <X className="w-6 h-6 text-gray-500" />
+                </button>
+              </div>
+
+              {createdInfo ? (
+                <div className="space-y-4">
+                  <div className="p-4 bg-green-500/10 border border-green-500/30 rounded-2xl text-sm space-y-2">
+                    <p className="font-bold text-green-400">تم إنشاء الحساب بنجاح ✅</p>
+                    <p className="text-gray-300">البريد: <span className="font-mono text-white select-all">{createdInfo.email}</span></p>
+                    <p className="text-gray-300">كلمة المرور: <span className="font-mono text-white select-all">{createdInfo.password}</span></p>
+                    <p className="text-gray-300">الخطة: <span className="text-white font-bold">{createdInfo.plan === 'premium' ? `مميزة (${createdInfo.months} شهر)` : 'مجانية'}</span></p>
+                  </div>
+                  <p className="text-xs text-gray-500">انسخ البيانات وأرسلها للمستخدم. لن تظهر كلمة المرور مرة أخرى.</p>
+                  <div className="flex gap-2">
+                    <button onClick={() => setCreatedInfo(null)} className="flex-1 py-3 bg-blue-600 hover:bg-blue-500 rounded-xl font-bold text-sm transition-all">إنشاء حساب آخر</button>
+                    <button onClick={() => setIsCreateOpen(false)} className="flex-1 py-3 bg-white/5 hover:bg-white/10 rounded-xl font-bold text-sm transition-all">إغلاق</button>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleCreateAccount} className="space-y-4">
+                  {createError && (
+                    <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400 text-sm">{createError}</div>
+                  )}
+                  <div>
+                    <label className="block text-xs text-gray-500 mb-1">البريد الإلكتروني</label>
+                    <input type="email" required dir="ltr" value={newAcc.email} onChange={(e) => setNewAcc({ ...newAcc, email: e.target.value })}
+                      className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="user@gmail.com" />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-gray-500 mb-1">كلمة المرور (8 أحرف على الأقل)</label>
+                    <input type="text" required dir="ltr" value={newAcc.password} onChange={(e) => setNewAcc({ ...newAcc, password: e.target.value })}
+                      className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 text-sm font-mono" placeholder="********" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs text-gray-500 mb-1">الاسم</label>
+                      <input type="text" value={newAcc.name} onChange={(e) => setNewAcc({ ...newAcc, name: e.target.value })}
+                        className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="اختياري" />
+                    </div>
+                    <div>
+                      <label className="block text-xs text-gray-500 mb-1">يوزر التلجرام</label>
+                      <input type="text" dir="ltr" value={newAcc.telegram} onChange={(e) => setNewAcc({ ...newAcc, telegram: e.target.value })}
+                        className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="@username" />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs text-gray-500 mb-1">نوع الحساب (الخطة)</label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button type="button" onClick={() => setNewAcc({ ...newAcc, plan: 'free' })}
+                        className={`py-3 rounded-xl text-sm font-bold border transition-all ${newAcc.plan === 'free' ? 'bg-blue-600 border-blue-500' : 'bg-white/5 border-white/10 text-gray-400'}`}>مجانية</button>
+                      <button type="button" onClick={() => setNewAcc({ ...newAcc, plan: 'premium' })}
+                        className={`py-3 rounded-xl text-sm font-bold border transition-all ${newAcc.plan === 'premium' ? 'bg-blue-600 border-blue-500' : 'bg-white/5 border-white/10 text-gray-400'}`}>مميزة (مدفوعة)</button>
+                    </div>
+                  </div>
+                  {newAcc.plan === 'premium' && (
+                    <div>
+                      <label className="block text-xs text-gray-500 mb-1">مدة الخطة المميزة</label>
+                      <select value={newAcc.months} onChange={(e) => setNewAcc({ ...newAcc, months: e.target.value })}
+                        className="w-full px-4 py-3 bg-[#111] border border-white/10 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                        <option value="1">شهر واحد</option>
+                        <option value="3">3 أشهر</option>
+                        <option value="6">6 أشهر</option>
+                        <option value="12">سنة كاملة</option>
+                      </select>
+                    </div>
+                  )}
+                  <div>
+                    <label className="block text-xs text-gray-500 mb-1">الرصيد الابتدائي (EGP)</label>
+                    <input type="number" min="0" value={newAcc.balance} onChange={(e) => setNewAcc({ ...newAcc, balance: e.target.value })}
+                      className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+                  </div>
+                  <button type="submit" disabled={creating}
+                    className="w-full py-3.5 bg-green-600 hover:bg-green-500 disabled:opacity-50 rounded-xl font-bold transition-all flex items-center justify-center gap-2">
+                    {creating ? <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div> : <><UserPlus className="w-5 h-5" />إنشاء الحساب</>}
+                  </button>
+                </form>
               )}
             </motion.div>
           </div>
