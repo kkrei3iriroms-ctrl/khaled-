@@ -86,13 +86,13 @@ export default function RechargePage() {
               للدفع وشحن الرصيد، يرجى التواصل مباشرة مع المطور عبر تيليجرام:
             </p>
             <a
-              href="https://t.me/RLH55"
+              href="https://t.me/@oyy_k"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-3 w-full py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold transition-all shadow-lg shadow-blue-600/20 text-lg"
             >
               <MessageCircle className="w-5 h-5" />
-              @RLH55
+              @oyy_k
             </a>
             <p className="text-xs text-gray-500 mt-3 text-center">
               تواصل مع المطور لإتمام عملية الدفع وشحن رصيدك
@@ -134,7 +134,7 @@ export default function RechargePage() {
                   value={transferNumber}
                   onChange={(e) => setTransferNumber(e.target.value)}
                   className="w-full pl-12 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white outline-none focus:ring-2 focus:ring-blue-500 transition-all"
-                  placeholder="09xxxxxxxx"
+                  placeholder="01xxxxxxxx"
                 />
               </div>
             </div>
@@ -200,7 +200,7 @@ export default function RechargePage() {
               className="inline-flex items-center gap-2 text-blue-400 hover:text-blue-300 font-bold transition-all text-lg"
             >
               <MessageCircle className="w-5 h-5" />
-              @RLH55
+              @oyy_k
             </a>
           </div>
         </motion.div>
