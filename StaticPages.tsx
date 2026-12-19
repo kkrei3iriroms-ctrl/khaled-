@@ -140,7 +140,7 @@ export function PricingPage() {
             <h3 className="text-xl sm:text-2xl font-bold mb-2">{plan.name}</h3>
             <div className="flex items-baseline gap-1 mb-6 sm:mb-8">
               <span className="text-3xl sm:text-4xl font-black">{plan.price}</span>
-              <span className="text-xs sm:text-gray-500">SYP / شهرياً</span>
+              <span className="text-xs sm:text-gray-500">EGP / شهرياً</span>
             </div>
             <ul className="space-y-3 sm:space-y-4 mb-6 sm:mb-8">
               {plan.features.map((f, i) => (
