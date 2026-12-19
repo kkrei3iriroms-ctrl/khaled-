@@ -111,7 +111,7 @@ export default function Dashboard() {
     const totalPrice = newServerPlan === 'premium' ? pricePerMonth * newServerDuration : 0;
     
     if (newServerPlan === 'premium' && (profile.balance || 0) < totalPrice) {
-     setError(`رصيدك غير كافىء. سعر الخطة المميزة هو ${totalPrice} SYP لـ ${newServerDuration} شهر.`);
+     setError(`رصيدك غير كافىء. سعر الخطة المميزة هو ${totalPrice} EGP لـ ${newServerDuration} شهر.`);
       return;
     }
 
@@ -263,7 +263,7 @@ export default function Dashboard() {
     if (server.plan === 'premium') {
       const pricePerMonth = settings.premiumPlanPrice || 300;
       if (profile.balance < pricePerMonth) {
-        alert(`رصيدك غير كافىء للتجديد (${pricePerMonth} SYP للشهر)`);        return;
+        alert(`رصيدك غير كافىء للتجديد (${pricePerMonth} EGP للشهر)`);        return;
       }
       
       const currentExpiry = server.expiresAt?.toDate ? server.expiresAt.toDate() : new Date();
@@ -380,7 +380,7 @@ export default function Dashboard() {
               <span className="text-[10px] sm:text-xs font-bold uppercase tracking-widest opacity-80">رصيد الحساب</span>
               <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 opacity-0 group-hover:opacity-100 transition-opacity" />
             </div>
-            <div className="text-2xl sm:text-4xl font-black mb-1">{profile?.balance || 0} SYP</div>
+            <div className="text-2xl sm:text-4xl font-black mb-1">{profile?.balance || 0} EGP</div>
             <p className="text-[9px] sm:text-xs opacity-70">اضغط هنا لتعبئة الرصيد</p>
           </div>
         </motion.div>
@@ -644,7 +644,7 @@ export default function Dashboard() {
                           {p === 'free' ? 'مجانية' : p === 'premium' ? 'مميزة' : 'غير محدودة'}
                         </span>
                         <span className="text-[10px] text-gray-500">
-                          {p === 'free' ? '0 SYP' : p === 'premium' ? `${(globalSettings?.premiumPlanPrice || 300)} SYP / شهر` : 'للمشرفين'}
+                          {p === 'free' ? '0 EGP' : p === 'premium' ? `${(globalSettings?.premiumPlanPrice || 300)} EGP / شهر` : 'للمشرفين'}
                         </span>
                       </button>
                     ))}
@@ -669,7 +669,7 @@ export default function Dashboard() {
                       ))}
                     </div>
                     <div className="mt-2 text-left text-xs text-blue-400 font-bold">
-                      التكلفة الإجمالية: {newServerDuration * (globalSettings?.premiumPlanPrice || 300)} SYP
+                      التكلفة الإجمالية: {newServerDuration * (globalSettings?.premiumPlanPrice || 300)} EGP
                     </div>
                   </div>
                 )}
