@@ -86,7 +86,7 @@ export default function RechargePage() {
               للدفع وشحن الرصيد، يرجى التواصل مباشرة مع المطور عبر تيليجرام:
             </p>
             <a
-              href="https://t.me/@oyy_k"
+              href="https://t.me/oyy_k"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-3 w-full py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold transition-all shadow-lg shadow-blue-600/20 text-lg"
@@ -102,9 +102,9 @@ export default function RechargePage() {
           <div className="mb-6 p-4 bg-white/5 border border-white/10 rounded-2xl">
             <div className="flex items-center gap-3 mb-2">
               <Smartphone className="w-5 h-5 text-gray-400" />
-              <span className="text-sm font-bold text-gray-300">مصر فودافون مصر</span>
+              <span className="text-sm font-bold text-gray-300">تحويل فودافون كاش (مصر)</span>
             </div>
-            <p className="text-sm text-gray-400 mb-2">يرجى التحويل عبر فودافون مصر إلى الرقم التالي:</p>
+            <p className="text-sm text-gray-400 mb-2">يرجى التحويل عبر فودافون كاش إلى الرقم التالي:</p>
             <div className="bg-white/5 p-3 rounded-xl text-center font-mono text-xl font-bold text-blue-400">
               {globalSettings?.transferNumber || '01021066825'}
             </div>
@@ -112,7 +112,7 @@ export default function RechargePage() {
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
-              <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">الرصيد المطلوب (بالليرة السورية)</label>
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">الرصيد المطلوب (بالجنيه المصري)</label>
               <input
                 type="number"
                 required
@@ -125,7 +125,7 @@ export default function RechargePage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">رقم فودافون الذي تم التحويل منه</label>
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">رقم فودافون كاش الذي تم التحويل منه</label>
               <div className="relative">
                 <Smartphone className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
                 <input
@@ -134,7 +134,7 @@ export default function RechargePage() {
                   value={transferNumber}
                   onChange={(e) => setTransferNumber(e.target.value)}
                   className="w-full pl-12 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white outline-none focus:ring-2 focus:ring-blue-500 transition-all"
-                  placeholder="01xxxxxxxx"
+                  placeholder="01xxxxxxxxx"
                 />
               </div>
             </div>
@@ -194,7 +194,7 @@ export default function RechargePage() {
           <div className="mt-8 pt-6 border-t border-white/5 text-center">
             <p className="text-sm text-gray-500 mb-2">للدفع والاستفسارات تواصل مع المطور</p>
             <a 
-              href="https://t.me/@oyy_k"
+              href="https://t.me/oyy_k"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-blue-400 hover:text-blue-300 font-bold transition-all text-lg"
