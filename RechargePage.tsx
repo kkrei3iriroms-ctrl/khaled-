@@ -125,7 +125,7 @@ export default function RechargePage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">رقم MTN الذي تم التحويل منه</label>
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-widest mb-2">رقم فودافون الذي تم التحويل منه</label>
               <div className="relative">
                 <Smartphone className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
                 <input
