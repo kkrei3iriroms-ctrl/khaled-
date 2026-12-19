@@ -63,14 +63,14 @@ export default function ServerDetail() {
     } else if (server.plan === 'free') {
       // User said auto-renew for free is 10, maybe manual is also 10 now or just for convenience
       // I'll assume manual renewal for free remains 0 unless specified otherwise, 
-      // but the user's request about 10 SYP for auto-renew is specific.
-      // Let's make manual renewal for free also 10 SYP if they want to "renew" it? 
-      // Actually, I'll keep manual free renewal at 0 but show the 10 SYP option for auto.
+      // but the user's request about 10 EGP for auto-renew is specific.
+      // Let's make manual renewal for free also 10 EGP if they want to "renew" it? 
+      // Actually, I'll keep manual free renewal at 0 but show the 10 EGP option for auto.
       cost = 0; 
     }
 
     if (cost > 0 && profile.balance < cost) {
-      alert(`رصيدك غير كافٍ للتجديد (${cost} SYP)`);
+      alert(`رصيدك غير كافٍ للتجديد (${cost} EGP)`);
       return;
     }
     
@@ -399,7 +399,7 @@ export default function ServerDetail() {
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
                   <div className="px-5 py-3 bg-white/5 rounded-2xl border border-white/10 text-right">
                     <p className="text-[10px] text-gray-500 uppercase font-bold tracking-widest mb-1">رصيد الحساب</p>
-                    <p className="text-lg font-black text-green-500">{profile?.balance || 0} SYP</p>
+                    <p className="text-lg font-black text-green-500">{profile?.balance || 0} EGP</p>
                   </div>
                 </div>
               </div>
@@ -464,7 +464,7 @@ export default function ServerDetail() {
                     <div className="flex items-center justify-between py-3">
                       <span className="text-xs text-gray-500 uppercase">تكلفة التجديد</span>
                       <span className="text-sm font-bold text-green-500">
-                        {server.plan === 'premium' ? '100 SYP' : server.plan === 'free' ? '0 SYP' : '0 SYP'}
+                        {server.plan === 'premium' ? '100 EGP' : server.plan === 'free' ? '0 EGP' : '0 EGP'}
                       </span>
                     </div>
                   </div>
@@ -758,7 +758,7 @@ function AccountSection({ server }: { server: ServerInstance }) {
             إذا كنت تواجه أي مشاكل في خادمك، يمكنك التواصل مع فريق الدعم الفني عبر تليجرام أو البريد الإلكتروني.
           </p>
           <div className="flex gap-3">
-            <a href="https://t.me/RLH55" target="_blank" rel="noreferrer" className="flex-1 px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-[10px] sm:text-xs font-bold rounded text-center transition-all">تليجرام</a>
+            <a href="https://t.me/oyy_k" target="_blank" rel="noreferrer" className="flex-1 px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-[10px] sm:text-xs font-bold rounded text-center transition-all">تليجرام</a>
             <a href="mailto:support@haroun.py" className="flex-1 px-4 py-2.5 bg-white/5 hover:bg-white/10 text-white text-[10px] sm:text-xs font-bold rounded text-center transition-all">البريد الإلكتروني</a>
           </div>
         </div>
