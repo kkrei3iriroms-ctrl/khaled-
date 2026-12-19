@@ -43,7 +43,7 @@ export default function Navbar() {
                   className="flex items-center gap-2 px-2 sm:px-3 py-1.5 bg-blue-600/10 hover:bg-blue-600/20 border border-blue-600/20 rounded-full transition-all group"
                 >
                   <Wallet className="w-3 h-3 sm:w-4 sm:h-4 text-blue-500 group-hover:scale-110 transition-transform" />
-                  <span className="text-[10px] sm:text-sm font-bold text-blue-400">{profile?.balance || 0} SYP</span>
+                  <span className="text-[10px] sm:text-sm font-bold text-blue-400">{profile?.balance || 0} EGP</span>
                 </Link>
                 <div className="flex items-center gap-2 px-2 sm:px-3 py-1 bg-white/5 rounded-full border border-white/10">
                   <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-blue-500 flex items-center justify-center text-[8px] sm:text-[10px] font-bold">
