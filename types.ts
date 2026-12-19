@@ -9,7 +9,7 @@ export interface UserProfile {
   photoURL: string | null;
   plan: Plan;
   serverCount: number;
-  balance: number; // In SYP
+  balance: number; // In EGP
   telegram?: string;
   isBanned?: boolean;
   role?: 'admin' | 'user';
@@ -121,7 +121,7 @@ export const PLANS: Record<Plan, PlanDetails> = {
   premium: {
     id: 'premium',
     name: 'الخطة المميزة',
-    price: 300, // Default price in SYP
+    price: 300, // Default price in EGP
     features: ['خوادم غير محدودة', 'معالج مخصص', '4GB رام', 'دعم 24/7', 'نطاقات مخصصة'],
     serverLimit: 100,
   },
